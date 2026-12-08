@@ -83,6 +83,14 @@ Copy `custom_components/energie_zyklus_zaehler` into your
      garden pump that draws 700 W only while `switch.garten_wasserpumpe` is on.
      The gate can be changed or cleared later via the entry's **Configure**
      button.
+   - **Zyklisch simulieren (Kühlschrank, Gefrierschrank …)** — for a device
+     that repeatedly runs and pauses, like a fridge's compressor: give a name,
+     the wattage *while running*, the run length and the pause length in
+     minutes. The power sensor shows that wattage during each run and 0 W
+     during each pause, and the energy counter books exactly the run periods.
+     The cycle runs continuously from setup on (it is calculated from the clock,
+     so it survives restarts). The run/pause lengths can be changed later via
+     **Configure**; the optional gate entity works the same as above.
 3. Repeat once per smart plug / energy sensor / simulated device you want
    counters for.
 4. On each device page, toggle the four switches to pick which cycles you
@@ -120,6 +128,8 @@ template:
 ```
 
 **Simulated always-on device** – e.g. a network switch drawing a constant 9 W: choose *Verbrauch simulieren*, name `Network switch`, 9 W. You get `Simulierte Energie` (kWh, total_increasing), `Leistung` (W) and the cycle counters – ready for the Energy dashboard as an *individual device*.
+
+**Fridge / freezer** – e.g. 100 W while running, 20 min on, 40 min pause: choose *Zyklisch simulieren*, name `Kitchen fridge freezer`, 100 W, 20 min, 40 min. Its power sensor is then `sensor.kitchen_fridge_freezer_leistung` (the sensor name stays German, like the other entities). These are starting values – tune them against the real consumption history.
 
 **Garden pump with gate** – 700 W, only counted while `switch.garden_pump` is on: choose *Verbrauch simulieren*, 700 W, gate entity `switch.garden_pump`.
 

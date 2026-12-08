@@ -8,9 +8,13 @@ CONF_METERS = "meters"
 CONF_MODE = "mode"
 CONF_WATTS = "watts"
 CONF_ENABLE_ENTITY = "enable_entity"
+CONF_ON_MINUTES = "on_minutes"
+CONF_OFF_MINUTES = "off_minutes"
 
 MODE_SENSOR = "sensor"
 MODE_SIMULATE = "simulate"
+MODE_CYCLE = "cycle"
+SIMULATED_MODES = (MODE_SIMULATE, MODE_CYCLE)
 
 SIMULATE_UPDATE_SECONDS = 60
 

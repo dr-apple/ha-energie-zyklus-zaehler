@@ -17,6 +17,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import (
+    async_track_point_in_utc_time,
     async_track_state_change_event,
     async_track_time_interval,
 )
@@ -30,6 +31,7 @@ from .const import (
     INTEGRATION_TITLE,
     SIMULATE_UPDATE_SECONDS,
 )
+from .load import next_boundary, on_seconds, phase_on
 
 
 async def async_setup_entry(
@@ -93,12 +95,16 @@ class SimulatedEnergySensor(SensorEntity, RestoreEntity):
 
     def _accumulate(self, now: datetime) -> None:
         """Book the energy for the time since the last update, at the load
-        that applied during that period (i.e. before any state change now)."""
-        elapsed = (now - self._last_update).total_seconds() if self._last_update else 0
+        that applied during that period (i.e. before any state change now).
+        For a cycling load only the on-phase seconds of that period count."""
+        previous = self._last_update
         self._last_update = now
         watts = self._entry.data.get(CONF_WATTS, 0)
-        if elapsed > 0 and watts and self._active:
-            self._total_kwh += watts * elapsed / 3600 / 1000
+        if previous is None or not watts or not self._active:
+            return
+        seconds = on_seconds(self._entry.data, previous.timestamp(), now.timestamp())
+        if seconds > 0:
+            self._total_kwh += watts * seconds / 3600 / 1000
 
     def _subscribe_gate(self) -> None:
         if self._gate_unsub is not None:
@@ -173,6 +179,7 @@ class SimulatedPowerSensor(SensorEntity):
         self._attr_unique_id = f"{entry.entry_id}_simulated_power"
         self._gate: str | None = None
         self._gate_unsub = None
+        self._boundary_unsub = None
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -190,6 +197,8 @@ class SimulatedPowerSensor(SensorEntity):
             state = self.hass.states.get(gate)
             if state is None or state.state != "on":
                 return 0
+        if not phase_on(self._entry.data, dt_util.utcnow().timestamp()):
+            return 0
         return self._entry.data.get(CONF_WATTS, 0)
 
     def _subscribe_gate(self) -> None:
@@ -206,14 +215,42 @@ class SimulatedPowerSensor(SensorEntity):
     def _gate_changed(self, event: Event) -> None:
         self.async_write_ha_state()
 
+    @callback
+    def _schedule_boundary(self) -> None:
+        """Wake up at the next on/off switch of a cycling load, so the
+        power state flips exactly on time. No-op for constant loads."""
+        self._cancel_boundary()
+        nxt = next_boundary(self._entry.data, dt_util.utcnow().timestamp())
+        if nxt is None:
+            return
+        # A few ms of slack so the callback never fires just before the boundary.
+        self._boundary_unsub = async_track_point_in_utc_time(
+            self.hass, self._boundary_reached, dt_util.utc_from_timestamp(nxt + 0.05)
+        )
+
+    @callback
+    def _cancel_boundary(self) -> None:
+        if self._boundary_unsub is not None:
+            self._boundary_unsub()
+            self._boundary_unsub = None
+
+    @callback
+    def _boundary_reached(self, now: datetime) -> None:
+        self._boundary_unsub = None
+        self.async_write_ha_state()
+        self._schedule_boundary()
+
     async def _entry_updated(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         if entry.data.get(CONF_ENABLE_ENTITY) != self._gate:
             self._subscribe_gate()
+        self._schedule_boundary()
         self.async_write_ha_state()
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         self._subscribe_gate()
+        self._schedule_boundary()
+        self.async_on_remove(self._cancel_boundary)
         self.async_on_remove(
             lambda: self._gate_unsub() if self._gate_unsub is not None else None
         )

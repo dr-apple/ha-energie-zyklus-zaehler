@@ -17,14 +17,21 @@ from homeassistant.config_entries import SOURCE_USER, ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import CONF_METERS, CONF_MODE, CONF_SOURCE, CYCLES, DOMAIN, MODE_SIMULATE
+from .const import (
+    CONF_METERS,
+    CONF_MODE,
+    CONF_SOURCE,
+    CYCLES,
+    DOMAIN,
+    SIMULATED_MODES,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 
 def _platforms_for(entry: ConfigEntry) -> list[str]:
     platforms = ["switch"]
-    if entry.data.get(CONF_MODE) == MODE_SIMULATE:
+    if entry.data.get(CONF_MODE) in SIMULATED_MODES:
         platforms = ["sensor", "number", *platforms]
     return platforms
 
@@ -32,7 +39,7 @@ def _platforms_for(entry: ConfigEntry) -> list[str]:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, _platforms_for(entry))
 
-    if entry.data.get(CONF_MODE) == MODE_SIMULATE and CONF_SOURCE not in entry.data:
+    if entry.data.get(CONF_MODE) in SIMULATED_MODES and CONF_SOURCE not in entry.data:
         registry = er.async_get(hass)
         unique_id = f"{entry.entry_id}_simulated_energy"
         entity_id = registry.async_get_entity_id("sensor", DOMAIN, unique_id)

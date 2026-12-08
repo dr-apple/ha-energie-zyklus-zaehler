@@ -5,7 +5,8 @@
         "title": "Energie Zyklus Zähler",
         "menu_options": {
           "sensor": "Echten Energiesensor verwenden",
-          "simulate": "Verbrauch simulieren (konstante Leistung)"
+          "simulate": "Verbrauch simulieren (konstante Leistung)",
+          "cycle": "Zyklisch simulieren (Kühlschrank, Gefrierschrank …)"
         }
       },
       "sensor": {
@@ -24,6 +25,17 @@
           "watts": "Simulierte Leistung",
           "enable_entity": "Nur zählen, wenn diese Entität an ist (optional)"
         }
+      },
+      "cycle": {
+        "title": "Zyklisch simulieren",
+        "description": "Für Geräte, die immer wieder anlaufen und pausieren, z. B. ein Kühlschrank oder Gefrierschrank: die Leistung wird während der Laufzeit gezogen, in der Pause sind es 0 W. Der Zyklus läuft ab Einrichtung durchgehend weiter. Optional: eine Entität, bei der der Zyklus nur zählt, solange sie an ist.",
+        "data": {
+          "name": "Name",
+          "watts": "Leistung während der Laufzeit",
+          "on_minutes": "Laufzeit (Minuten)",
+          "off_minutes": "Pause (Minuten)",
+          "enable_entity": "Nur zählen, wenn diese Entität an ist (optional)"
+        }
       }
     },
     "abort": {
@@ -34,9 +46,11 @@
     "step": {
       "init": {
         "title": "Simulierten Verbrauch anpassen",
-        "description": "Der Verbrauch wird nur gezählt, solange diese Entität an ist. Feld leeren = Gerät zieht dauerhaft Strom.",
+        "description": "Der Verbrauch wird nur gezählt, solange diese Entität an ist. Feld leeren = Gerät zieht dauerhaft Strom. Bei zyklischen Geräten: Laufzeit und Pause anpassen.",
         "data": {
-          "enable_entity": "Nur zählen, wenn diese Entität an ist"
+          "enable_entity": "Nur zählen, wenn diese Entität an ist",
+          "on_minutes": "Laufzeit (Minuten)",
+          "off_minutes": "Pause (Minuten)"
         }
       }
     },

@@ -50,6 +50,7 @@ Den Ordner `custom_components/energie_zyklus_zaehler` nach `config/custom_compon
    - **Echten Energiesensor verwenden** – einen vorhandenen Energiesensor wählen (gefiltert auf `device_class: energy`), optional einen Namen vergeben.
    - **Verbrauch simulieren** – für Geräte ohne eigene Messung, aber mit bekanntem, ungefähr gleichbleibendem Verbrauch (ein Sat-Multischalter, der 24/7 läuft, ein Netzwerk-Switch …): Name und Wattzahl angeben. Ein Sensor `Simulierte Energie` summiert daraus kWh über die Zeit – genau wie ein echter `total_increasing`-Energiesensor. Die Wattzahl lässt sich danach jederzeit über die Zahl-Entität `Simulierte Leistung` auf derselben Geräteseite ändern, ohne neu anzulegen. Ein Leistungssensor `Leistung` (W, `device_class: power`) zeigt die aktuelle Leistung (0 W, solange die Freigabe-Entität aus ist), damit das simulierte Gerät z. B. auch im Energie-Dashboard als Leistungssensor wählbar ist.
      **Optional:** eine Freigabe-Entität wählen (Schalter, `input_boolean`, Binärsensor …) – dann wird nur gezählt, solange sie `on` ist, z. B. eine Gartenpumpe mit 700 W, die nur läuft, solange `switch.garten_wasserpumpe` an ist. Die Freigabe lässt sich später über **Konfigurieren** ändern oder entfernen.
+   - **Zyklisch simulieren (Kühlschrank, Gefrierschrank …)** – für Geräte, die immer wieder anlaufen und pausieren, z. B. der Kompressor eines Kühlschranks: Name, die Leistung *während der Laufzeit*, Laufzeit und Pause in Minuten angeben. Der Leistungssensor `Leistung` zeigt während jeder Laufzeit die Wattzahl und in jeder Pause 0 W; der Energiezähler rechnet genau die Laufzeiten mit. Der Zyklus läuft ab der Einrichtung durchgehend weiter (er wird aus der Uhrzeit berechnet und übersteht Neustarts). Laufzeit und Pause lassen sich später über **Konfigurieren** ändern; die optionale Freigabe-Entität funktioniert wie oben.
 3. Für jeden Zwischenstecker / Energiesensor / jedes simulierte Gerät wiederholen.
 4. Auf jeder Geräteseite mit den vier Schaltern wählen, welche Zyklen du für diese Quelle wirklich willst.
 
@@ -67,6 +68,8 @@ template:
 ```
 
 **Simuliertes Dauergerät** – z. B. ein Netzwerk-Switch mit konstant 9 W: *Verbrauch simulieren*, Name `Netzwerk-Switch`, 9 W. Du bekommst `Simulierte Energie` (kWh, total_increasing), `Leistung` (W) und die Zykluszähler – fertig fürs Energie-Dashboard als *einzelnes Gerät*.
+
+**Kühlschrank/Gefrierschrank** – z. B. 100 W während der Laufzeit, 20 min an, 40 min Pause: *Zyklisch simulieren*, Name `Küche Kühl-Gefrierschrank`, 100 W, 20 min, 40 min. Der Sensor `Leistung` heißt dann `sensor.kuche_kuhl_gefrierschrank_leistung`. Die Werte sind nur Startwerte – am besten anhand des echten Verlaufs nachjustieren.
 
 **Gartenpumpe mit Freigabe** – 700 W, nur gezählt, solange `switch.garten_wasserpumpe` an ist: *Verbrauch simulieren*, 700 W, Freigabe-Entität `switch.garten_wasserpumpe`.
 
