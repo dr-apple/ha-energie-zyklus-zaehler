@@ -10,6 +10,7 @@ CONF_WATTS = "watts"
 CONF_ENABLE_ENTITY = "enable_entity"
 CONF_ON_MINUTES = "on_minutes"
 CONF_OFF_MINUTES = "off_minutes"
+CONF_LEARNED_FROM = "learned_from"
 
 MODE_SENSOR = "sensor"
 MODE_SIMULATE = "simulate"

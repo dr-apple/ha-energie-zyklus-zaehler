@@ -6,7 +6,8 @@
         "menu_options": {
           "sensor": "Echten Energiesensor verwenden",
           "simulate": "Verbrauch simulieren (konstante Leistung)",
-          "cycle": "Zyklisch simulieren (Kühlschrank, Gefrierschrank …)"
+          "cycle": "Zyklisch simulieren (Kühlschrank, Gefrierschrank …)",
+          "learn": "Aus Messung ableiten (z. B. 24 h Zwischenstecker)"
         }
       },
       "sensor": {
@@ -36,10 +37,28 @@
           "off_minutes": "Pause (Minuten)",
           "enable_entity": "Nur zählen, wenn diese Entität an ist (optional)"
         }
+      },
+      "learn": {
+        "title": "Aus Messung ableiten",
+        "description": "Den Zwischenstecker mit Leistungsmessung (z. B. 24 Stunden) am Gerät lassen. Aus dem Leistungsverlauf werden Leistung während der Laufzeit, Laufzeit und Pause abgeleitet und das Gerät danach zyklisch simuliert.",
+        "data": {
+          "name": "Name",
+          "source": "Leistungssensor des Steckers",
+          "hours": "Auswertungszeitraum (Stunden)",
+          "threshold": "Schwelle: ab wie viel W gilt das Gerät als laufend"
+        }
+      },
+      "learn_confirm": {
+        "title": "Ergebnis prüfen",
+        "description": "Erkannt: {cycles} vollständige Zyklen aus {source}. Leistung während der Laufzeit: {watts} W, Laufzeit: {on_minutes} min, Pause: {off_minutes} min. Mit Absenden wird das Gerät so zyklisch simuliert."
       }
     },
     "abort": {
       "already_configured": "Für diesen Sensor existiert bereits ein Eintrag."
+    },
+    "error": {
+      "keine_zyklen": "Im Verlauf wurden keine vollständigen An-/Aus-Zyklen gefunden. Zeitraum verlängern oder die Schwelle anpassen.",
+      "required": "Bitte einen Namen angeben."
     }
   },
   "options": {

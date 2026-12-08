@@ -91,6 +91,13 @@ Copy `custom_components/energie_zyklus_zaehler` into your
      The cycle runs continuously from setup on (it is calculated from the clock,
      so it survives restarts). The run/pause lengths can be changed later via
      **Configure**; the optional gate entity works the same as above.
+   - **Aus Messung ableiten** — no need to know the numbers: plug a
+     power-metered plug into the device for e.g. 24 h, then pick its power
+     sensor and the period. The integration reads the recorded history and
+     derives wattage, run and pause length (readings above the threshold,
+     default 5 W, count as "running"; the first and last run of the window
+     are ignored because they are cut off). You see the result and confirm.
+     Afterward it is a normal cycling device, editable via **Configure**.
 3. Repeat once per smart plug / energy sensor / simulated device you want
    counters for.
 4. On each device page, toggle the four switches to pick which cycles you
